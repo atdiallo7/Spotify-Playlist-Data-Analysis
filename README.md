@@ -1,5 +1,7 @@
 # Spotify-Playlist-Data-Analysis
 
+## **LINK TO FINAL APP**: https://spotify-playlist-data-analysis.streamlit.app/
+
 Music Analysis on a Spotify user's playlist
 
 **Project Topic Ideas (9/2)**  
