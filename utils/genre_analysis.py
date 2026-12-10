@@ -50,6 +50,14 @@ FONT = ("Source Sans 3, Source Sans Pro, -apple-system, BlinkMacSystemFont, "
 PLOTLY_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 
 
+# Spotify returns 0.0 across several fields at once when its audio analyser
+# fails on a track (white noise, spoken word, very quiet ambient). A tempo of
+# exactly 0 BPM is the reliable marker: on every such row Danceability,
+# Valence and Speechiness are 0.0 too, while Loudness and Acousticness still
+# hold real values. Those zeros mean "no measurement", not "slow and sad".
+SENTINEL_MARKER = "Tempo"
+
+
 def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     """Fix the data problems in the raw track-genre table.
 
@@ -71,6 +79,16 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     They are badly uneven across genres -- 52% of `jazz` rows, 49% of
     `dance`, 44% of `rock` -- so they both reweight those genres' profiles
     and blur the separation between genres.
+
+    Finally, 159 rows are analyser failures: Tempo, Danceability, Valence and
+    Speechiness all sit at exactly 0.0 on precisely the same rows. They are
+    concentrated in quiet genres (13.8% of `sleep`, 4.3% of `hymns`) and drag
+    those genres' profiles toward "slow, undanceable and sad" for a reason
+    that has nothing to do with how they sound.
+
+    These rows are dropped rather than set to NaN: NearestNeighbors,
+    silhouette_samples and LogisticRegression all reject NaN, which would
+    break three of the deep-dive tabs, and this is 0.14% of the table.
     """
     out = genre_tracks.copy()
     before = len(out)
@@ -87,13 +105,17 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     out = out.drop_duplicates(subset=key)
     deduped = before - len(out)
 
+    # analyser-failure rows, dropped whole
+    failed = int((out[SENTINEL_MARKER] == 0).sum())
+    out = out[out[SENTINEL_MARKER] != 0]
+
     # merging labels can make a track-genre pair appear twice
     out = out.drop_duplicates(subset=["Track URI", "Genre"]).reset_index(drop=True)
 
     if verbose:
         print(f"{before} rows -> {len(out)}; "
               f"{genre_tracks['Genre'].nunique()} genres -> {out['Genre'].nunique()}; "
-              f"{deduped} duplicate recordings")
+              f"{deduped} duplicate recordings, {failed} failed analyses")
     return out
 
 
