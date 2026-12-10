@@ -63,6 +63,14 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     points on the genre map, separate dropdown entries, and separate classes
     that the classifier reports being "confused" between -- a measurement
     artifact rather than anything musical.
+
+    The same recording is also re-released across compilations under
+    different Track URIs. 4,768 name+artist pairs map to several URIs, and
+    2,365 of those have byte-identical feature vectors across all nine
+    features, so they are provably one recording rather than a remaster.
+    They are badly uneven across genres -- 52% of `jazz` rows, 49% of
+    `dance`, 44% of `rock` -- so they both reweight those genres' profiles
+    and blur the separation between genres.
     """
     out = genre_tracks.copy()
     before = len(out)
@@ -72,12 +80,20 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
         out["Genre"].astype(str).str.strip().str.lower().str.replace(" ", "-")
     )
 
+    # same recording under a different URI: identical name, artist and every
+    # audio feature. Keyed per genre so a track legitimately tagged with two
+    # genres keeps one row under each.
+    key = ["Track Name", "Artist Name(s) Text", "Genre"] + list(features)
+    out = out.drop_duplicates(subset=key)
+    deduped = before - len(out)
+
     # merging labels can make a track-genre pair appear twice
     out = out.drop_duplicates(subset=["Track URI", "Genre"]).reset_index(drop=True)
 
     if verbose:
         print(f"{before} rows -> {len(out)}; "
-              f"{genre_tracks['Genre'].nunique()} genres -> {out['Genre'].nunique()}")
+              f"{genre_tracks['Genre'].nunique()} genres -> {out['Genre'].nunique()}; "
+              f"{deduped} duplicate recordings")
     return out
 
 
