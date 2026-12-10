@@ -50,6 +50,12 @@ FONT = ("Source Sans 3, Source Sans Pro, -apple-system, BlinkMacSystemFont, "
 PLOTLY_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 
 
+# Minimum track-genre rows before a genre's average profile is trustworthy.
+# A mean over 20 tracks carries a standard error near 1/sqrt(20) = 0.22 SD,
+# which is larger than several of the genre differences this app reports, so
+# everything uses the same 100-row floor the ML functions already used.
+MIN_TRACKS = 100
+
 # Spotify returns 0.0 across several fields at once when its audio analyser
 # fails on a track (white noise, spoken word, very quiet ambient). A tempo of
 # exactly 0 BPM is the reliable marker: on every such row Danceability,
@@ -110,11 +116,13 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     out = out[out[SENTINEL_MARKER] != 0]
 
     # merging labels can make a track-genre pair appear twice
-    out = out.drop_duplicates(subset=["Track URI", "Genre"]).reset_index(drop=True)
+    out = out.drop_duplicates(subset=["Track URI", "Genre"])
+    out = out.reset_index(drop=True)
 
     if verbose:
+        genres_before = genre_tracks["Genre"].nunique()
         print(f"{before} rows -> {len(out)}; "
-              f"{genre_tracks['Genre'].nunique()} genres -> {out['Genre'].nunique()}; "
+              f"{genres_before} genres -> {out['Genre'].nunique()}; "
               f"{deduped} duplicate recordings, {failed} failed analyses")
     return out
 
@@ -131,7 +139,7 @@ def standardize(genre_tracks, features=AUDIO_FEATURES):
     return out
 
 
-def genre_profiles(genre_tracks, features=AUDIO_FEATURES, min_tracks=20):
+def genre_profiles(genre_tracks, features=AUDIO_FEATURES, min_tracks=MIN_TRACKS):
     """Average standardized feature value per genre (one row per genre).
 
     A value of +1 means the genre sits one standard deviation above the
@@ -196,7 +204,7 @@ def nearest_genres(distances, genre, n=5):
     )
 
 
-def genre_spread(genre_tracks, features=AUDIO_FEATURES, min_tracks=20):
+def genre_spread(genre_tracks, features=AUDIO_FEATURES, min_tracks=MIN_TRACKS):
     """Average within-genre standard deviation of the standardized features.
 
     Low spread means the label describes a consistent sound; high spread

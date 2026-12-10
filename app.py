@@ -73,7 +73,7 @@ def get_genre_trends():
         profiles,
         genre_distances(profiles),
         feature_importance(genre_tracks),
-        genre_spread(genre_tracks, min_tracks=100),
+        genre_spread(genre_tracks),
     )
 
 
