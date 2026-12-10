@@ -50,6 +50,37 @@ FONT = ("Source Sans 3, Source Sans Pro, -apple-system, BlinkMacSystemFont, "
 PLOTLY_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 
 
+def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
+    """Fix the data problems in the raw track-genre table.
+
+    Call this once, right after reading the CSV, before anything else here.
+
+    Genre labels arrive from two sources with different slug conventions: the
+    public dataset uses hyphens ("hip-hop") and the personal exports use
+    spaces ("hip hop"). Left alone, `hip-hop` (991 rows) and `hip hop` (51
+    rows) survive as two disjoint genres with no tracks in common, as do
+    `hard-rock` (998) and `hard rock` (107). They then show up as separate
+    points on the genre map, separate dropdown entries, and separate classes
+    that the classifier reports being "confused" between -- a measurement
+    artifact rather than anything musical.
+    """
+    out = genre_tracks.copy()
+    before = len(out)
+
+    # one spelling per genre, so the two sources line up
+    out["Genre"] = (
+        out["Genre"].astype(str).str.strip().str.lower().str.replace(" ", "-")
+    )
+
+    # merging labels can make a track-genre pair appear twice
+    out = out.drop_duplicates(subset=["Track URI", "Genre"]).reset_index(drop=True)
+
+    if verbose:
+        print(f"{before} rows -> {len(out)}; "
+              f"{genre_tracks['Genre'].nunique()} genres -> {out['Genre'].nunique()}")
+    return out
+
+
 def standardize(genre_tracks, features=AUDIO_FEATURES):
     """Z-score each feature across all tracks.
 

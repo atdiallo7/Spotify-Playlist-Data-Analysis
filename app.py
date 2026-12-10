@@ -14,6 +14,7 @@ import altair as alt
 from pathlib import Path
 
 from utils.genre_analysis import (
+    clean_genre_tracks,
     PLOTLY_CONFIG,
     feature_importance,
     genre_distances,
@@ -66,7 +67,7 @@ DEFAULT_TREND_GENRES = [
 def get_genre_trends():
     # Everything here is independent of user input, so it runs once per
     # session and every widget below reads the cached result.
-    genre_tracks = pd.read_csv(GENRE_DATA_PATH)
+    genre_tracks = clean_genre_tracks(pd.read_csv(GENRE_DATA_PATH))
     profiles = genre_profiles(genre_tracks)
     return (
         profiles,

@@ -14,6 +14,7 @@ import streamlit as st
 
 from utils.genre_analysis import (
     PLOTLY_CONFIG,
+    clean_genre_tracks,
     feature_importance,
     genre_profiles,
 )
@@ -52,7 +53,8 @@ NLP_GENRES = [
 
 @st.cache_data
 def load_tracks():
-    return pd.read_csv(DATA_PATH)
+    # Cleaned at the door: see clean_genre_tracks for what and why.
+    return clean_genre_tracks(pd.read_csv(DATA_PATH))
 
 
 @st.cache_resource(show_spinner="Training the genre classifier (first load only)...")
