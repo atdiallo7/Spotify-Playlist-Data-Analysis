@@ -1,0 +1,115 @@
+Genre,Family,Family name,Sound,Confidence,Songs,Danceability (prepared),Energy (prepared),Loudness (prepared),Speechiness (prepared),Acousticness (prepared),Instrumentalness (prepared),Valence (prepared)
+acoustic,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.5496,0.4354,0.8425,0.2027,0.6956,0.0621,0.424
+afrobeat,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.65,999,0.6694,0.7029,0.8702,0.2726,0.4466,0.3284,0.6985
+alt-rock,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,999,0.5346,0.754,0.8968,0.226,0.2495,0.1028,0.5182
+alternative,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,999,0.56,0.7198,0.8987,0.2495,0.2832,0.0767,0.4952
+ambient,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,996,0.3691,0.2379,0.6903,0.2006,0.8456,0.7418,0.1678
+anime,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.39,999,0.5375,0.6738,0.8677,0.2729,0.4019,0.2985,0.4346
+black-metal,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,997,0.2967,0.8747,0.8912,0.285,0.0545,0.5571,0.1921
+bluegrass,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,998,0.5348,0.5303,0.8347,0.1925,0.7169,0.1942,0.6349
+blues,0,"0: folk, indian, soul","medium energy, neutral mood",0.9,998,0.5685,0.582,0.858,0.2376,0.5522,0.0716,0.6034
+brazil,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,998,0.5632,0.6208,0.8733,0.2736,0.5127,0.0288,0.4697
+breakbeat,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,999,0.6461,0.8535,0.8995,0.2758,0.117,0.5093,0.4751
+british,0,"0: folk, indian, soul","medium energy, neutral mood",0.89,1000,0.5013,0.5071,0.8247,0.2151,0.5745,0.246,0.4397
+cantopop,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.5479,0.4618,0.839,0.1932,0.6968,0.0362,0.3934
+chicago-house,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,998,0.7662,0.733,0.8474,0.2608,0.1262,0.5932,0.5867
+children,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,998,0.7165,0.4945,0.8431,0.2718,0.6511,0.0824,0.6938
+chill,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.6642,0.4264,0.8256,0.2921,0.6862,0.2288,0.4035
+classical,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,933,0.382,0.1952,0.6672,0.2187,0.9514,0.6788,0.3785
+club,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.42,995,0.6037,0.7226,0.8851,0.279,0.2866,0.4334,0.3685
+comedy,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,996,0.5774,0.6999,0.8258,0.8355,0.8325,0.0022,0.455
+country,0,"0: folk, indian, soul","medium energy, neutral mood",0.9,1000,0.5553,0.5968,0.8786,0.1996,0.4948,0.0181,0.5215
+dance,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,965,0.6877,0.7098,0.9111,0.2781,0.3016,0.0207,0.5521
+dancehall,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,999,0.7341,0.6853,0.898,0.4082,0.4127,0.0242,0.6291
+death-metal,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,999,0.3683,0.9315,0.9109,0.3218,0.0339,0.3866,0.2477
+deep-house,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.42,998,0.7105,0.7418,0.8838,0.2361,0.2513,0.3241,0.4475
+detroit-techno,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,998,0.7225,0.7103,0.8152,0.2594,0.1693,0.7862,0.4688
+disco,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,1000,0.6767,0.7376,0.8763,0.2317,0.3351,0.1271,0.6708
+disney,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,999,0.463,0.3027,0.7505,0.252,0.8382,0.4289,0.3688
+drum-and-bass,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,996,0.5357,0.8764,0.9305,0.2833,0.1041,0.4813,0.3218
+dub,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.61,999,0.5755,0.7148,0.8992,0.2876,0.2759,0.1383,0.3869
+dubstep,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.61,999,0.518,0.7588,0.9156,0.2757,0.2616,0.145,0.2718
+edm,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.76,993,0.6484,0.7563,0.9121,0.2519,0.2847,0.0704,0.4647
+electro,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,998,0.6515,0.6649,0.8978,0.2627,0.4082,0.0666,0.4668
+electronic,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.42,1000,0.6529,0.6948,0.881,0.2638,0.3275,0.3317,0.3918
+emo,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,1000,0.5993,0.67,0.888,0.3013,0.3414,0.0527,0.4411
+folk,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.5586,0.5456,0.8495,0.227,0.6358,0.0784,0.4904
+forro,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,998,0.6499,0.7895,0.9146,0.2308,0.6013,0.0068,0.7605
+french,0,"0: folk, indian, soul","medium energy, neutral mood",0.89,999,0.6515,0.5949,0.8524,0.32,0.5249,0.212,0.4297
+funk,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.66,1000,0.6782,0.633,0.8915,0.3488,0.491,0.0236,0.5997
+garage,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.61,1000,0.4843,0.7444,0.8907,0.2406,0.2874,0.2661,0.518
+german,0,"0: folk, indian, soul","medium energy, neutral mood",0.89,963,0.53,0.537,0.8139,0.2827,0.5182,0.323,0.3852
+gospel,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.4733,0.5763,0.8801,0.1978,0.5542,0.0106,0.3208
+goth,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.61,999,0.4786,0.7411,0.8806,0.2504,0.2793,0.19,0.4433
+grindcore,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,998,0.2721,0.9243,0.896,0.3595,0.0297,0.6469,0.2164
+groove,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.61,998,0.5841,0.764,0.8933,0.2517,0.2536,0.2212,0.4269
+grunge,2,"2: drum-and-bass, happy, trance","high energy, dark",0.53,999,0.4571,0.8031,0.9056,0.2358,0.1371,0.0722,0.4004
+guitar,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,995,0.5426,0.3265,0.767,0.222,0.8602,0.5686,0.4343
+happy,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,999,0.5527,0.9109,0.9097,0.3241,0.169,0.3743,0.3277
+hard-rock,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,998,0.4822,0.7949,0.8876,0.2444,0.208,0.106,0.5142
+hardcore,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.71,999,0.5466,0.8423,0.9037,0.3603,0.1717,0.111,0.4962
+hardstyle,2,"2: drum-and-bass, happy, trance","high energy, dark",0.82,998,0.5394,0.9012,0.9275,0.3265,0.1752,0.2151,0.3121
+heavy-metal,2,"2: drum-and-bass, happy, trance","high energy, dark",0.53,998,0.4284,0.8742,0.9042,0.2618,0.0617,0.1441,0.3883
+hip-hop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,991,0.7359,0.6824,0.9001,0.3385,0.383,0.0282,0.5505
+honky-tonk,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,981,0.5715,0.3675,0.8044,0.1896,0.8267,0.0827,0.6332
+house,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.76,999,0.6685,0.7552,0.9123,0.251,0.2794,0.0647,0.4945
+idm,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,998,0.5275,0.5552,0.793,0.2539,0.5107,0.7585,0.3026
+indian,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.5924,0.5671,0.8525,0.2489,0.6484,0.076,0.4633
+indie,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,997,0.5873,0.5565,0.8621,0.2355,0.5366,0.0945,0.4676
+indie-pop,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.6044,0.5611,0.8667,0.2407,0.5329,0.0807,0.4606
+industrial,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,1000,0.5304,0.8617,0.8996,0.2766,0.1006,0.2883,0.4249
+iranian,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,984,0.3016,0.5458,0.7819,0.2804,0.5013,0.6751,0.1537
+j-dance,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,993,0.6803,0.703,0.8988,0.4442,0.4231,0.0436,0.5639
+j-idol,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,999,0.5488,0.8686,0.9371,0.2512,0.3016,0.0684,0.5777
+j-pop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.62,998,0.5517,0.6806,0.8956,0.2311,0.4313,0.0314,0.542
+j-rock,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,1000,0.5091,0.7607,0.9051,0.241,0.3001,0.0471,0.5377
+jazz,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,998,0.5104,0.3532,0.807,0.2195,0.8255,0.1075,0.4908
+k-pop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.58,999,0.6476,0.6758,0.8922,0.2744,0.4621,0.0267,0.5567
+kids,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,991,0.7786,0.6136,0.8649,0.3548,0.4058,0.0382,0.6815
+latin,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,990,0.7214,0.7271,0.9121,0.2876,0.3795,0.0248,0.6321
+latino,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,993,0.7574,0.7308,0.9136,0.3208,0.3701,0.0265,0.6288
+malay,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.6286,0.5783,0.8604,0.2596,0.5848,0.0311,0.5012
+mandopop,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.5465,0.4984,0.8637,0.1935,0.6479,0.0144,0.3502
+metal,2,"2: drum-and-bass, happy, trance","high energy, dark",0.53,998,0.4643,0.8405,0.9096,0.2529,0.1151,0.1244,0.4183
+metalcore,2,"2: drum-and-bass, happy, trance","high energy, dark",0.53,1000,0.4238,0.9145,0.9257,0.3186,0.0469,0.0893,0.3149
+minimal-techno,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,998,0.7293,0.6799,0.837,0.2413,0.1765,0.8384,0.2832
+mpb,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.5741,0.5798,0.8482,0.2247,0.5946,0.0409,0.5564
+new-age,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,994,0.348,0.2139,0.6913,0.2077,0.8842,0.7904,0.1827
+opera,0,"0: folk, indian, soul","medium energy, neutral mood",0.46,990,0.3138,0.317,0.7739,0.2094,0.8636,0.2238,0.2152
+pagode,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,1000,0.5777,0.7121,0.8789,0.2417,0.715,0.0037,0.688
+party,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,994,0.6672,0.8713,0.9265,0.2789,0.2555,0.0083,0.6812
+piano,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,998,0.4553,0.3206,0.7167,0.211,0.7827,0.5497,0.3137
+pop,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,993,0.6304,0.6055,0.8838,0.2618,0.5221,0.0243,0.5069
+pop-film,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.5973,0.6044,0.8688,0.2373,0.6238,0.0257,0.529
+power-pop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,996,0.4735,0.8015,0.8886,0.2317,0.1905,0.1146,0.6149
+progressive-house,2,"2: drum-and-bass, happy, trance","high energy, dark",0.68,999,0.624,0.8132,0.9096,0.2465,0.1908,0.2709,0.3653
+psych-rock,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,996,0.5025,0.5618,0.8335,0.2093,0.4843,0.1502,0.5637
+punk,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,999,0.4997,0.8097,0.9045,0.2421,0.1982,0.074,0.5557
+punk-rock,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.74,1000,0.5073,0.81,0.9014,0.2413,0.1959,0.066,0.567
+r-n-b,0,"0: folk, indian, soul","medium energy, neutral mood",0.81,1000,0.6144,0.6381,0.8743,0.2699,0.5438,0.0332,0.6332
+reggae,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,1000,0.7453,0.7258,0.9118,0.3187,0.3768,0.0147,0.6475
+reggaeton,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.73,1000,0.7585,0.7387,0.9169,0.3274,0.3647,0.0152,0.6428
+rock,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.7,1000,0.5436,0.6791,0.8889,0.2146,0.3639,0.0538,0.5389
+rock-n-roll,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.5503,0.5266,0.8436,0.2152,0.7077,0.0338,0.6705
+rockabilly,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,999,0.5612,0.6592,0.8633,0.2318,0.5957,0.0506,0.7267
+romance,0,"0: folk, indian, soul","medium energy, neutral mood",0.79,903,0.432,0.299,0.7819,0.2412,0.9201,0.1092,0.395
+sad,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.6924,0.4625,0.8287,0.3315,0.6341,0.1461,0.422
+salsa,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,998,0.6682,0.7242,0.8845,0.2278,0.6628,0.0325,0.8145
+samba,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,1000,0.5749,0.6726,0.8585,0.2707,0.6716,0.0181,0.6934
+sertanejo,0,"0: folk, indian, soul","medium energy, neutral mood",0.87,1000,0.5916,0.7104,0.9086,0.2407,0.6343,0.0012,0.6193
+show-tunes,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,998,0.4644,0.399,0.8219,0.2922,0.769,0.0543,0.3795
+singer-songwriter,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.562,0.4342,0.837,0.2123,0.6951,0.0594,0.4143
+ska,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,1000,0.5807,0.7931,0.8941,0.2539,0.2698,0.0658,0.6967
+sleep,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,862,0.1948,0.3773,0.5911,0.2461,0.7671,0.7968,0.0675
+songwriter,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.562,0.4342,0.837,0.2123,0.6951,0.0594,0.4143
+soul,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.6,0.5336,0.8619,0.2316,0.5818,0.0341,0.5229
+spanish,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.58,1000,0.6043,0.7078,0.8919,0.2708,0.4445,0.0331,0.5485
+study,3,"3: piano, ambient, new-age","instrumental, low energy, dark, acoustic",1.0,998,0.6853,0.411,0.8192,0.2938,0.6772,0.8727,0.4025
+swedish,0,"0: folk, indian, soul","medium energy, neutral mood",0.9,1000,0.5904,0.622,0.8704,0.2362,0.4825,0.0481,0.5329
+synth-pop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.75,1000,0.6207,0.7131,0.8633,0.2124,0.3167,0.1504,0.5864
+tango,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,1000,0.5379,0.3728,0.8323,0.2659,0.9152,0.202,0.5835
+techno,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,1000,0.6843,0.7464,0.8654,0.2422,0.1955,0.6289,0.3219
+trance,2,"2: drum-and-bass, happy, trance","high energy, dark",0.84,999,0.5833,0.8454,0.8945,0.2655,0.1307,0.5223,0.2769
+trip-hop,1,"1: synth-pop, alternative, house","high energy, neutral mood",0.42,997,0.6349,0.6222,0.846,0.2537,0.3903,0.4894,0.4779
+turkish,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,999,0.6162,0.6099,0.863,0.2954,0.4991,0.0642,0.4624
+world-music,0,"0: folk, indian, soul","medium energy, neutral mood",0.93,996,0.4157,0.5338,0.8433,0.1987,0.4359,0.1019,0.2509
