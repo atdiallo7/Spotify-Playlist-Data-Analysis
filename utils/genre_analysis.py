@@ -11,6 +11,12 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 
+from utils.data_cleaning import (
+    dedupe_recordings,
+    drop_failed_analyses,
+    normalize_genre_labels,
+)
+
 # Audio features only; popularity says nothing about how a song sounds
 AUDIO_FEATURES = [
     "Danceability",
@@ -56,14 +62,6 @@ PLOTLY_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 # everything uses the same 100-row floor the ML functions already used.
 MIN_TRACKS = 100
 
-# Spotify returns 0.0 across several fields at once when its audio analyser
-# fails on a track (white noise, spoken word, very quiet ambient). A tempo of
-# exactly 0 BPM is the reliable marker: on every such row Danceability,
-# Valence and Speechiness are 0.0 too, while Loudness and Acousticness still
-# hold real values. Those zeros mean "no measurement", not "slow and sad".
-SENTINEL_MARKER = "Tempo"
-
-
 def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     """Fix the data problems in the raw track-genre table.
 
@@ -79,12 +77,12 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     artifact rather than anything musical.
 
     The same recording is also re-released across compilations under
-    different Track URIs. 4,768 name+artist pairs map to several URIs, and
-    2,365 of those have byte-identical feature vectors across all nine
-    features, so they are provably one recording rather than a remaster.
-    They are badly uneven across genres -- 52% of `jazz` rows, 49% of
-    `dance`, 44% of `rock` -- so they both reweight those genres' profiles
-    and blur the separation between genres.
+    different Track URIs. 4,768 name+artist pairs map to several URIs and
+    "Rockin' Around The Christmas Tree" appears 45 times. They are badly
+    uneven across genres -- 52% of `jazz` rows, 49% of `dance`, 44% of
+    `rock` -- so they both reweight those genres' profiles and blur the
+    separation between genres. See dedupe_recordings for why the match is on
+    title and artist rather than on the audio features.
 
     Finally, 159 rows are analyser failures: Tempo, Danceability, Valence and
     Speechiness all sit at exactly 0.0 on precisely the same rows. They are
@@ -100,20 +98,15 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     before = len(out)
 
     # one spelling per genre, so the two sources line up
-    out["Genre"] = (
-        out["Genre"].astype(str).str.strip().str.lower().str.replace(" ", "-")
-    )
+    out["Genre"] = normalize_genre_labels(out["Genre"])
 
-    # same recording under a different URI: identical name, artist and every
-    # audio feature. Keyed per genre so a track legitimately tagged with two
-    # genres keeps one row under each.
-    key = ["Track Name", "Artist Name(s) Text", "Genre"] + list(features)
-    out = out.drop_duplicates(subset=key)
+    # one row per recording per genre
+    out = dedupe_recordings(out, artist="Artist Name(s) Text",
+                            within=["Genre"])
     deduped = before - len(out)
 
-    # analyser-failure rows, dropped whole
-    failed = int((out[SENTINEL_MARKER] == 0).sum())
-    out = out[out[SENTINEL_MARKER] != 0]
+    out = drop_failed_analyses(out)
+    failed = before - deduped - len(out)
 
     # merging labels can make a track-genre pair appear twice
     out = out.drop_duplicates(subset=["Track URI", "Genre"])
