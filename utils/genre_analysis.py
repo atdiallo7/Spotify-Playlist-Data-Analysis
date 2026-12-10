@@ -24,9 +24,30 @@ AUDIO_FEATURES = [
     "Loudness",
 ]
 
-# Shared look for every chart so they sit together cleanly in the app
+# Shared palette. Grey carries the context, one colour carries the point.
+# ACCENT appears only where a second group is itself part of the finding.
+#
+# The greys are mid-tone on purpose. Streamlit ships a light and a dark theme
+# and these charts draw on a transparent background in both, so anything near
+# pure black or pure white would vanish in one of them.
 TEMPLATE = "plotly_white"
 DIVERGING = "RdBu_r"
+
+HIGHLIGHT = "#1DB954"   # Spotify green, for whatever is being pointed at
+ACCENT = "#C2365B"      # muted red, for a contrasting group that matters
+GREY_MARK = "#9CA3AF"   # context data, deliberately recessive
+GREY_RULE = "#D1D5DB"   # reference lines
+GREY_LABEL = "#8A8F98"  # direct labels sitting on grey data
+GREY_TEXT = "#808495"   # axis text and subtitles
+GREY_TITLE = "#808495"  # headline; Streamlit's own text colour takes over
+
+# Streamlit's type stack, so a chart does not announce itself as a foreign
+# object dropped into the page.
+FONT = ("Source Sans 3, Source Sans Pro, -apple-system, BlinkMacSystemFont, "
+        "Segoe UI, Roboto, sans-serif")
+
+# Passed to st.plotly_chart. Nobody reading a bar chart needs a lasso tool.
+PLOTLY_CONFIG = {"displayModeBar": False, "scrollZoom": False}
 
 
 def standardize(genre_tracks, features=AUDIO_FEATURES):
@@ -125,31 +146,111 @@ def genre_spread(genre_tracks, features=AUDIO_FEATURES, min_tracks=20):
 
 
 # ---------------------------------------------------------------- charts
+#
+# These charts follow Cole Nussbaumer Knaflic's Storytelling with Data. Five
+# habits do most of the work.
+#
+# Put the finding in the title. "Which features differ most between genres?"
+# makes the reader do the analysis again. Naming the answer does not.
+#
+# Spend colour carefully. Everything starts grey and only the thing being
+# argued turns green, which means a reader's eye lands on the point before
+# they have consciously read anything.
+#
+# Cut whatever is not carrying information: gridlines, borders, and an x-axis
+# that repeats numbers already printed on the bars.
+#
+# Label series on the data itself. A legend makes the eye travel to a key and
+# back for every comparison.
+#
+# Sort by the value shown, so position means something.
+
+
+def _declutter(fig, height=400):
+    """Strip the Plotly chrome and hand the chart over to Streamlit's theme.
+
+    Both backgrounds are transparent, so the figure picks up whatever page it
+    lands on. Axis labels get `automargin`, which lets Plotly reserve exactly
+    the room the longest genre name needs rather than a guess that clips on a
+    narrow window and leaves a gutter on a wide one.
+    """
+    fig.update_layout(
+        height=height,
+        template=TEMPLATE,
+        showlegend=False,
+        font=dict(family=FONT, size=14, color=GREY_TEXT),
+        title=dict(font=dict(family=FONT, size=16, color=GREY_TITLE),
+                   x=0, xanchor="left", y=0.98, yanchor="top"),
+        margin=dict(l=10, r=30, t=86, b=40),
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        hoverlabel=dict(font=dict(family=FONT, size=13)),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False, showline=False, ticks="",
+                     automargin=True)
+    fig.update_yaxes(showgrid=False, zeroline=False, showline=False, ticks="",
+                     automargin=True)
+    return fig
+
+
+def _takeaway(title, detail):
+    """Takeaway headline with the supporting detail as a smaller subtitle."""
+    return (f"<span style='font-size:16px'>{title}</span><br>"
+            f"<span style='font-size:13px;color:{GREY_TEXT}'>{detail}</span>")
+
+
+def _label(fig, text, x, y, color, **kwargs):
+    """Direct label on the data, used instead of a legend."""
+    fig.add_annotation(
+        x=x, y=y, text=f"<b>{text}</b>", showarrow=False,
+        font=dict(size=13, color=color), **kwargs
+    )
+    return fig
 
 
 def plot_feature_importance(importance):
-    """Horizontal bar: which features differ most between genres."""
+    """Horizontal bar: which features differ most between genres.
+
+    The weak features stay grey so the eye lands on the ones that actually
+    define a genre's sound.
+    """
+    plot_df = importance.sort_values("Explained by Genre", ascending=False).copy()
+    # Below this share a feature tells you almost nothing about genre.
+    strong = plot_df["Explained by Genre"] >= 0.30
+    plot_df["Colour"] = np.where(strong, HIGHLIGHT, GREY_MARK)
+
     fig = px.bar(
-        importance,
+        plot_df,
         x="Explained by Genre",
         y="Feature",
         orientation="h",
         text_auto=".0%",
-        template=TEMPLATE,
-        title="Which audio features differ most between genres?",
+        title=_takeaway(
+            "Whether a song is acoustic says the most about its genre",
+            "Tempo and liveness come last. Metal and classical can sit at the "
+            "same BPM, so speed alone tells you very little.",
+        ),
     )
-    fig.update_yaxes(autorange="reversed", title=None)
-    fig.update_xaxes(tickformat=".0%", title="Share of variation explained by genre")
-    fig.update_traces(marker_color="#1DB954")
-    fig.update_layout(height=400)
-    return fig
+    fig.update_traces(
+        marker_color=plot_df["Colour"],
+        textposition="outside",
+        textfont=dict(size=12, color=GREY_TEXT),
+        cliponaxis=False,
+        hovertemplate="%{y}: %{x:.0%} of variation<extra></extra>",
+    )
+    fig.update_yaxes(autorange="reversed", title=None,
+                     tickfont=dict(size=13, color=GREY_TEXT))
+    # Every bar is labelled, so the axis itself is redundant ink.
+    fig.update_xaxes(visible=False, range=[0, plot_df["Explained by Genre"].max() * 1.18])
+    return _declutter(fig, height=420)
 
 
 def plot_profile_heatmap(profiles, genres, features=AUDIO_FEATURES):
     """Heatmap of standardized feature means for the chosen genres.
 
     Red = above the average song, blue = below. Genres are ordered by energy
-    so similar-sounding genres land near each other.
+    so the quiet camp and the loud camp separate into blocks, and the cell
+    values are printed so the colourbar is not needed.
     """
     subset = profiles.loc[genres, features].sort_values("Energy")
     fig = px.imshow(
@@ -160,22 +261,29 @@ def plot_profile_heatmap(profiles, genres, features=AUDIO_FEATURES):
         zmax=2,
         aspect="auto",
         text_auto=".1f",
-        template=TEMPLATE,
-        title="Genre sound profiles (std. devs from the average song)",
+        title=_takeaway(
+            "Two camps: quiet and acoustic, or loud and produced",
+            "Read a cell as standard deviations from the average song on "
+            "Spotify. Red is more, blue is less.",
+        ),
     )
-    fig.update_layout(
-        height=max(350, 32 * len(subset) + 120),
-        coloraxis_colorbar=dict(title="z"),
+    fig.update_traces(
+        textfont=dict(size=11),
+        hovertemplate="%{y} - %{x}: %{z:.2f} SD<extra></extra>",
     )
-    fig.update_xaxes(side="top", title=None)
-    fig.update_yaxes(title=None)
+    fig.update_xaxes(side="top", title=None, tickfont=dict(size=12, color=GREY_TEXT))
+    fig.update_yaxes(title=None, tickfont=dict(size=12, color=GREY_TEXT))
+    fig = _declutter(fig, height=max(360, 34 * len(subset) + 150))
+    # Printed values make the colourbar redundant.
+    fig.update_layout(coloraxis_showscale=False, margin=dict(t=110))
     return fig
 
 
 def plot_genre_map(profiles, features=AUDIO_FEATURES, highlight=None):
     """2-D map of genres via PCA on their profiles; close points sound alike.
 
-    Uses an SVD so no extra dependency is needed.
+    Unselected genres are grey context; the selected ones are labelled
+    directly on the point. Uses an SVD so no extra dependency is needed.
     """
     points = profiles[features].to_numpy()
     centered = points - points.mean(axis=0)
@@ -188,47 +296,63 @@ def plot_genre_map(profiles, features=AUDIO_FEATURES, highlight=None):
         loadings = pd.Series(component, index=features)
         top = loadings.abs().sort_values(ascending=False).index[:2]
         parts = [f"{'+' if loadings[f] > 0 else '-'}{f}" for f in top]
-        return f"{' / '.join(parts)} ({share:.0%})"
+        return f"{' / '.join(parts)}  ({share:.0%} of the variation)"
 
     plot_df = pd.DataFrame(
         {"PC1": coords[:, 0], "PC2": coords[:, 1], "Genre": profiles.index,
          "Tracks": profiles["Tracks"].to_numpy()}
     )
-    plot_df["Group"] = "Other"
-    if highlight:
-        plot_df.loc[plot_df["Genre"].isin(highlight), "Group"] = "Selected"
+    selected = plot_df["Genre"].isin(highlight) if highlight else pd.Series(
+        True, index=plot_df.index
+    )
 
     fig = px.scatter(
         plot_df,
         x="PC1",
         y="PC2",
-        text=plot_df["Genre"].where(
-            plot_df["Group"] == "Selected" if highlight else True, ""
-        ),
+        text=plot_df["Genre"].where(selected, ""),
         hover_name="Genre",
-        hover_data={"Tracks": True, "PC1": False, "PC2": False, "Group": False},
-        color="Group",
-        color_discrete_map={"Selected": "#1DB954", "Other": "#B3B3B3"},
-        template=TEMPLATE,
-        title="Genre map: genres near each other sound alike",
+        hover_data={"Tracks": True, "PC1": False, "PC2": False},
+        title=_takeaway(
+            "The quiet genres get their own corner. Everything else piles up",
+            "Nine features squeezed down to two axes. Short distance means "
+            "similar sound, and that crowd on the right is the problem.",
+        ),
     )
-    fig.update_traces(textposition="top center", textfont_size=10, marker_size=9)
+    fig.update_traces(
+        marker=dict(
+            size=np.where(selected, 11, 7),
+            color=np.where(selected, HIGHLIGHT, GREY_MARK),
+            line=dict(width=0),
+            opacity=1,
+        ),
+        textposition="top center",
+        textfont=dict(size=11, color=GREY_TITLE),
+        cliponaxis=False,
+    )
+    fig = _declutter(fig, height=620)
     fig.update_layout(
-        height=600,
-        showlegend=False,
         xaxis_title=axis_label(vt[0], explained[0]),
         yaxis_title=axis_label(vt[1], explained[1]),
     )
+    # Only the relative positions mean anything, so drop the tick numbers.
+    fig.update_xaxes(showticklabels=False)
+    fig.update_yaxes(showticklabels=False)
     return fig
 
 
 def plot_genre_compare(profiles, genre_a, genre_b, features=AUDIO_FEATURES):
-    """Side-by-side bars for two genres, sorted by how much they differ."""
+    """Side-by-side bars for two genres, sorted by how much they differ.
+
+    Genre A is green, genre B is grey, and both are labelled on their own top
+    bar instead of in a legend.
+    """
     pair = profiles.loc[[genre_a, genre_b], features].T
     order = (pair[genre_a] - pair[genre_b]).abs().sort_values(ascending=False).index
     long = (
         pair.loc[order]
-        .reset_index(names="Feature")
+        .rename_axis("Feature")
+        .reset_index()
         .melt(id_vars="Feature", var_name="Genre", value_name="z")
     )
     fig = px.bar(
@@ -238,35 +362,73 @@ def plot_genre_compare(profiles, genre_a, genre_b, features=AUDIO_FEATURES):
         color="Genre",
         barmode="group",
         orientation="h",
-        template=TEMPLATE,
-        color_discrete_sequence=["#1DB954", "#535353"],
-        title=f"{genre_a} vs {genre_b} (biggest differences on top)",
+        text_auto=".1f",
+        color_discrete_map={genre_a: HIGHLIGHT, genre_b: GREY_MARK},
+        title=_takeaway(
+            f"{order[0]} is what really separates {genre_a} from {genre_b}",
+            "Widest gap first. Zero is the average song, so a bar to the left "
+            "means below average.",
+        ),
     )
-    fig.update_yaxes(autorange="reversed", title=None)
-    fig.update_xaxes(title="Std. devs from the average song", zeroline=True)
-    fig.update_layout(height=420, legend_title=None)
+    fig.update_traces(
+        textposition="outside",
+        textfont=dict(size=11, color=GREY_TEXT),
+        cliponaxis=False,
+        hovertemplate="%{fullData.name} - %{y}: %{x:.2f} SD<extra></extra>",
+    )
+    fig.update_yaxes(autorange="reversed", title=None,
+                     tickfont=dict(size=13, color=GREY_TEXT))
+    fig.update_xaxes(title=None, visible=False)
+    fig = _declutter(fig, height=460)
+    # Direct labels on the top pair of bars, in place of a legend.
+    top = order[0]
+    _label(fig, genre_a, x=pair.loc[top, genre_a], y=top, color=HIGHLIGHT,
+           yshift=22, xanchor="center")
+    _label(fig, genre_b, x=pair.loc[top, genre_b], y=top, color=GREY_LABEL,
+           yshift=-22, xanchor="center")
+    # A reference line at the average song, drawn faintly behind the bars.
+    fig.add_vline(x=0, line_width=1, line_color=GREY_RULE, layer="below")
     return fig
 
 
 def plot_spread(spread, n=10):
-    """Most consistent and most varied genres, side by side."""
-    both = pd.concat(
-        [
-            spread.head(n).assign(Type="Most consistent"),
-            spread.tail(n).assign(Type="Most varied"),
-        ]
-    )
+    """Most consistent and most varied genres, side by side.
+
+    The varied genres are the finding, so they carry the colour and the
+    consistent ones stay grey as the comparison.
+    """
+    consistent = spread.head(n).assign(Type="Most consistent")
+    varied = spread.tail(n).assign(Type="Most varied")
+    both = pd.concat([consistent, varied])
+    both["Colour"] = np.where(both["Type"] == "Most varied", ACCENT, GREY_MARK)
+    both = both.sort_values("Spread")
+
     fig = px.bar(
         both,
         x="Spread",
         y="Genre",
-        color="Type",
         orientation="h",
-        template=TEMPLATE,
-        color_discrete_map={"Most consistent": "#1DB954", "Most varied": "#E8115B"},
-        title="How consistent is each genre's sound?",
+        text_auto=".2f",
+        custom_data=["Type"],
+        title=_takeaway(
+            "Some labels describe a sound. Others just describe a shelf",
+            "A low bar means the genre's songs sit close together. The worst "
+            "offenders are labels built around a country or an occasion.",
+        ),
     )
-    fig.update_yaxes(categoryorder="total ascending", title=None)
-    fig.update_xaxes(title="Average within-genre spread (lower = more uniform)")
-    fig.update_layout(height=550, legend_title=None)
+    fig.update_traces(
+        marker_color=both["Colour"],
+        textposition="outside",
+        textfont=dict(size=11, color=GREY_TEXT),
+        cliponaxis=False,
+        hovertemplate="%{y}: %{x:.2f} average spread<br>%{customdata[0]}<extra></extra>",
+    )
+    fig.update_yaxes(categoryorder="array", categoryarray=both["Genre"].tolist(),
+                     title=None, tickfont=dict(size=12, color=GREY_TEXT))
+    fig.update_xaxes(visible=False, range=[0, both["Spread"].max() * 1.12])
+    fig = _declutter(fig, height=600)
+    _label(fig, "Most varied", x=both["Spread"].max(), y=both["Genre"].iloc[-1],
+           color=ACCENT, yshift=20, xanchor="right")
+    _label(fig, "Most consistent", x=both["Spread"].min(), y=both["Genre"].iloc[0],
+           color=GREY_LABEL, yshift=-20, xanchor="left")
     return fig

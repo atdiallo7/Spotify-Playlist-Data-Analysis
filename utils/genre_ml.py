@@ -36,10 +36,24 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import NearestNeighbors
 
-from utils.genre_analysis import AUDIO_FEATURES, TEMPLATE, standardize
+from utils.genre_analysis import (
+    ACCENT,
+    AUDIO_FEATURES,
+    GREY_LABEL,
+    GREY_MARK,
+    GREY_TEXT,
+    HIGHLIGHT,
+    TEMPLATE,
+    _declutter,
+    _label,
+    _takeaway,
+    standardize,
+)
 
 SEED = 42
-GREEN = "#1DB954"
+# Same Storytelling with Data palette as genre_analysis.py, so the Trends tab
+# and this page read as one chart system.
+GREEN = HIGHLIGHT
 
 
 # ------------------------------------------------------------ data prep
@@ -140,36 +154,68 @@ def classifier_report(model, sample, test_idx, features=AUDIO_FEATURES):
 
 
 def plot_f1(per_genre, n=12):
-    """Easiest and hardest genres to recognise from sound."""
+    """Easiest and hardest genres to recognise from sound.
+
+    The hard genres are the finding, so they carry the colour; the easy ones
+    stay grey as the comparison.
+    """
     both = pd.concat([
         per_genre.head(n).assign(Type="Easiest to recognise"),
         per_genre.tail(n).assign(Type="Hardest to recognise"),
-    ])
+    ]).sort_values("F1")
+    colours = np.where(both["Type"] == "Hardest to recognise", ACCENT, GREY_MARK)
+
     fig = px.bar(
-        both, x="F1", y="Genre", color="Type", orientation="h",
-        template=TEMPLATE,
-        color_discrete_map={"Easiest to recognise": GREEN,
-                            "Hardest to recognise": "#E8115B"},
-        title="Which genres can a model recognise from sound alone?",
+        both, x="F1", y="Genre", orientation="h", text_auto=".2f",
+        custom_data=["Type"],
+        title=_takeaway(
+            "The model can spot comedy. It cannot spot rap",
+            "F1 rewards a model for being both right and thorough. Anything "
+            "under about 0.2 here is barely better than a shrug.",
+        ),
     )
-    fig.update_yaxes(categoryorder="total ascending", title=None)
-    fig.update_xaxes(range=[0, 1], title="F1 score (1 = always right)")
-    fig.update_layout(height=600, legend_title=None)
+    fig.update_traces(
+        marker_color=colours, textposition="outside",
+        textfont=dict(size=11, color=GREY_TEXT), cliponaxis=False,
+        hovertemplate="%{y}: F1 %{x:.2f}<br>%{customdata[0]}<extra></extra>",
+    )
+    fig.update_yaxes(categoryorder="array", categoryarray=both["Genre"].tolist(),
+                     title=None, tickfont=dict(size=12, color=GREY_TEXT))
+    fig.update_xaxes(visible=False, range=[0, 1.08])
+    fig = _declutter(fig, height=640)
+    _label(fig, "Hardest to recognise", x=both["F1"].max(),
+           y=both["Genre"].iloc[-1], color=ACCENT, yshift=20, xanchor="right")
+    _label(fig, "Easiest to recognise", x=0, y=both["Genre"].iloc[0],
+           color=GREY_LABEL, yshift=-20, xanchor="left")
     return fig
 
 
 def plot_confusion(cm, genres):
-    """Row-normalised confusion matrix for a readable subset of genres."""
+    """Row-normalised confusion matrix for a readable subset of genres.
+
+    Cell values are printed, so the colourbar is dropped as redundant ink.
+    """
     genres = [g for g in genres if g in cm.index]
     sub = cm.loc[genres, genres]
     fig = px.imshow(
         sub, color_continuous_scale="Greens", zmin=0, zmax=0.6,
-        text_auto=".0%", aspect="auto", template=TEMPLATE,
+        text_auto=".0%", aspect="auto",
         labels=dict(x="Predicted genre", y="True genre", color="Share"),
-        title="Where the classifier gets confused (each row: where that genre's songs went)",
+        title=_takeaway(
+            "When it guesses wrong, it still guesses close",
+            "Follow a row across to see where that genre's songs ended up. "
+            "Black metal gets called death metal, never classical.",
+        ),
     )
-    fig.update_xaxes(side="bottom", tickangle=-45)
-    fig.update_layout(height=max(400, 34 * len(genres) + 200))
+    fig.update_traces(
+        textfont=dict(size=10),
+        hovertemplate="%{y} called %{x}: %{z:.0%}<extra></extra>",
+    )
+    fig.update_xaxes(side="bottom", tickangle=-45,
+                     tickfont=dict(size=11, color=GREY_TEXT))
+    fig.update_yaxes(tickfont=dict(size=11, color=GREY_TEXT))
+    fig = _declutter(fig, height=max(420, 34 * len(genres) + 220))
+    fig.update_layout(coloraxis_showscale=False, margin=dict(b=140, t=100))
     return fig
 
 
@@ -197,27 +243,43 @@ def model_importance(model, sample, test_idx, features=AUDIO_FEATURES):
 def plot_importance_comparison(perm, eta):
     """Univariate (eta squared) vs model (permutation) importance, both ranked.
 
-    Each is scaled to its own maximum so the shapes can be compared.
+    Each is scaled to its own maximum so the shapes can be compared. The two
+    series are labelled on the data rather than in a legend.
     """
     merged = perm.merge(eta, on="Feature")
-    merged["Model (permutation)"] = merged["Accuracy drop"] / merged["Accuracy drop"].max()
-    merged["One feature at a time (eta²)"] = (
+    model_col = "Model (permutation)"
+    eta_col = "One feature at a time (eta\u00b2)"
+    merged[model_col] = merged["Accuracy drop"] / merged["Accuracy drop"].max()
+    merged[eta_col] = (
         merged["Explained by Genre"] / merged["Explained by Genre"].max()
     )
     long = merged.melt(
-        id_vars="Feature",
-        value_vars=["Model (permutation)", "One feature at a time (eta²)"],
+        id_vars="Feature", value_vars=[model_col, eta_col],
         var_name="Method", value_name="Relative importance",
     )
     fig = px.bar(
         long, x="Relative importance", y="Feature", color="Method",
-        barmode="group", orientation="h", template=TEMPLATE,
+        barmode="group", orientation="h",
         category_orders={"Feature": merged["Feature"].tolist()},
-        color_discrete_sequence=[GREEN, "#535353"],
-        title="What the model relies on vs what differs on average",
+        color_discrete_map={model_col: HIGHLIGHT, eta_col: GREY_MARK},
+        title=_takeaway(
+            "Tempo earns its keep, but only in company",
+            "Where green runs ahead of grey, the feature is pulling its weight "
+            "through combinations that a one-at-a-time test cannot see.",
+        ),
     )
-    fig.update_yaxes(title=None)
-    fig.update_layout(height=450, legend_title=None)
+    fig.update_traces(
+        cliponaxis=False,
+        hovertemplate="%{fullData.name}<br>%{y}: %{x:.2f}<extra></extra>",
+    )
+    fig.update_yaxes(title=None, tickfont=dict(size=13, color=GREY_TEXT))
+    fig.update_xaxes(visible=False, range=[0, 1.2])
+    fig = _declutter(fig, height=470)
+    top = merged["Feature"].iloc[0]
+    _label(fig, "what the model needs", x=merged[model_col].iloc[0], y=top,
+           color=HIGHLIGHT, yshift=20, xanchor="left", xshift=6)
+    _label(fig, "what differs on average", x=merged[eta_col].iloc[0], y=top,
+           color=GREY_LABEL, yshift=-20, xanchor="left", xshift=6)
     return fig
 
 
@@ -237,14 +299,17 @@ def genre_tree(profiles, features=AUDIO_FEATURES, n_families=8):
         linkagefun=lambda x: linkage(x, method="ward"),
         color_threshold=None,
     )
-    fig.update_layout(
-        template=TEMPLATE,
-        title="Genre family tree (genres joined lower down sound more alike)",
-        height=max(600, 13 * len(labels)),
-        showlegend=False,
-    )
-    fig.update_yaxes(tickfont_size=9)
-    fig.update_xaxes(title="Ward distance")
+    fig.update_layout(title=_takeaway(
+        "Left to itself, the data rebuilds the genre families we already know",
+        "Nothing here has been told what a genre is called. Branches that "
+        "join further left were merged earlier, meaning a closer match.",
+    ))
+    for trace in fig.data:
+        trace.line.color = GREY_MARK
+        trace.line.width = 1.2
+    fig = _declutter(fig, height=max(600, 13 * len(labels)))
+    fig.update_yaxes(tickfont=dict(size=10, color=GREY_TEXT))
+    fig.update_xaxes(showticklabels=False, title=None)
 
     families = fcluster(linkage(X, method="ward"), n_families, criterion="maxclust")
     family_table = (
@@ -403,16 +468,32 @@ def text_audio_agreement(genre_tracks, audio_distances):
 
 
 def plot_model_comparison(results):
+    """Title-only vs audio-only vs both, on top-1 and top-5 accuracy."""
     long = results.melt(id_vars="Model", var_name="Metric", value_name="Accuracy")
+    metrics = long["Metric"].unique().tolist()
     fig = px.bar(
         long, x="Model", y="Accuracy", color="Metric", barmode="group",
-        text_auto=".0%", template=TEMPLATE,
-        color_discrete_sequence=[GREEN, "#535353"],
-        title="Predicting genre: titles vs sound vs both",
+        text_auto=".0%",
+        color_discrete_map={metrics[0]: GREY_MARK,
+                            **({metrics[1]: HIGHLIGHT} if len(metrics) > 1 else {})},
+        title=_takeaway(
+            "Reading the title helps, even after you have heard the song",
+            "On their own, titles are roughly half as useful as the audio. "
+            "Together they beat either one.",
+        ),
     )
-    fig.update_yaxes(tickformat=".0%", range=[0, 1])
-    fig.update_xaxes(title=None)
-    fig.update_layout(height=420, legend_title=None)
+    fig.update_traces(
+        textposition="outside", textfont=dict(size=11, color=GREY_TEXT),
+        cliponaxis=False,
+        hovertemplate="%{x}<br>%{fullData.name}: %{y:.0%}<extra></extra>",
+    )
+    fig.update_yaxes(visible=False, range=[0, 1])
+    fig.update_xaxes(title=None, tickfont=dict(size=13, color=GREY_TEXT))
+    fig = _declutter(fig, height=440)
+    fig.update_layout(showlegend=True, legend=dict(
+        title=None, orientation="h", y=1.0, yanchor="bottom", x=1, xanchor="right",
+        font=dict(size=12, color=GREY_TEXT),
+    ))
     return fig
 
 
@@ -461,7 +542,7 @@ def neighbour_purity(genre_tracks, features=AUDIO_FEATURES, k=10,
 
 
 def plot_link_chart(link):
-    """Scatter: classifier F1 vs neighbour purity, sized by silhouette.
+    """Scatter: classifier F1 vs neighbour purity, coloured by silhouette.
 
     Genres top-right are distinct in sound: they will form their own cluster
     (Q2) and keep recommendations in-genre (Q3).
@@ -469,12 +550,28 @@ def plot_link_chart(link):
     fig = px.scatter(
         link, x="F1", y="Purity", hover_name="Genre", text="Label",
         color="Silhouette", color_continuous_scale="RdYlGn",
-        color_continuous_midpoint=0, template=TEMPLATE,
-        title="Distinct genres are easy to classify AND keep recommendations in-genre",
+        color_continuous_midpoint=0,
+        title=_takeaway(
+            "Two methods that share no assumptions reach the same verdict",
+            "Across: can a trained model name the genre. Up: do a song's "
+            "nearest neighbours stay in it. Top right is where both say yes.",
+        ),
     )
-    fig.update_traces(textposition="top center", textfont_size=9, marker_size=9)
-    fig.update_xaxes(title="Classifier F1 (part 6)")
-    fig.update_yaxes(title="Share of 10 nearest songs in same genre (part 10)",
-                     tickformat=".0%")
-    fig.update_layout(height=600)
+    fig.update_traces(
+        textposition="top center",
+        textfont=dict(size=10, color=GREY_TEXT),
+        marker=dict(size=10, line=dict(width=0)),
+        cliponaxis=False,
+        hovertemplate=("%{hovertext}<br>F1 %{x:.2f} - "
+                       "%{y:.0%} of neighbours in genre<extra></extra>"),
+    )
+    fig.update_xaxes(title="Easier to classify \u2192",
+                     tickfont=dict(size=11, color=GREY_TEXT))
+    fig.update_yaxes(title="Recommendations stay in-genre \u2192",
+                     tickformat=".0%", tickfont=dict(size=11, color=GREY_TEXT))
+    fig = _declutter(fig, height=620)
+    fig.update_layout(coloraxis_colorbar=dict(
+        title=dict(text="Silhouette", font=dict(size=11)),
+        thickness=10, len=0.4, y=0.5,
+    ))
     return fig

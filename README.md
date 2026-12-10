@@ -23,12 +23,13 @@ The project has three main parts:
 
 ## Spotify Smart Playlist
 
-We developed an interactive Streamlit application with four main features:
+We developed an interactive Streamlit application with five main features:
 
 - **Similar Songs:** Select up to three favorite songs and generate 5, 10, or 15 similar song recommendations.
 - **Mood & Activity:** Generate playlists for activities such as studying, working out, relaxing, and driving.
 - **Hybrid Recommendations:** Combine song similarity and mood preferences using adjustable weights.
 - **Evaluation:** Compare similarity, mood, and hybrid scores using an interactive heatmap. Evaluate duplicate songs, artist variety, and audio diversity.
+- **Genre Trends:** See what Spotify actually sounds like right now. Sound profiles per genre, a map that puts similar genres next to each other, head-to-head comparisons, and a look at which labels describe a real sound.
 
 The application also allows users to listen to recommended songs through Spotify and download playlists as CSV files.
 
@@ -77,6 +78,49 @@ It also measures playlist diversity, artist variety, and duplicate recommendatio
 
 An interactive Altair heatmap helps users compare recommendation scores across songs.
 
+## Genre Trends and Deep Dive
+
+The **Genre Trends** tab is our answer to Question 1 in `FINAL.ipynb`: how are
+genres alike, and where do they part ways? It reads
+`data/processed/genre_tracks.csv.gz`, which the notebook's last cell writes,
+and calls `utils/genre_analysis.py` without modification. That matters more
+than it sounds - the app and the notebook cannot drift apart, because there is
+only one copy of the code that produces the numbers.
+
+The model-based half sits on its own page, **Genre Deep Dive**
+(`pages/1_Genre_Deep_Dive.py`, built on `utils/genre_ml.py`). It covers a
+genre classifier, permutation importance, a family tree of genres, silhouette
+scores, some NLP on track titles, and nearest-neighbour purity. We kept it off
+the main tabs for a practical reason: Streamlit reruns every tab body on every
+interaction, so a random forest living in a tab would train whether or not
+anyone was looking at it.
+
+What we found. Acousticness and instrumentalness tell you the most about a
+genre, with energy and loudness close behind. Tempo looks useless on its own
+but earns its place once it is combined with other features, and liveness
+never does. Genres settle into somewhere between six and ten sound families.
+And the name on the label is a decent predictor of whether the label means
+anything: a genre named after a style holds together, while one named after a
+country or an occasion usually does not.
+
+### Chart design
+
+Every chart in both views follows Cole Nussbaumer Knaflic's *Storytelling with
+Data*. Titles state the finding rather than the topic. Context data stays grey
+so the one thing worth noticing can carry colour. Series are labelled on the
+data instead of in a legend, redundant axes and gridlines are gone, and bars
+are ordered by the value they show.
+
+The figures are also built to sit inside Streamlit rather than on top of it.
+Backgrounds are transparent, so a chart inherits whichever theme the app is
+running; the type stack is Streamlit's own; axis margins are computed from the
+labels instead of hardcoded, which keeps long genre names from clipping on a
+narrow window; and the Plotly toolbar is switched off, since nobody reading a
+bar chart needs a lasso tool. The palette and the `_declutter`, `_takeaway`
+and `_label` helpers are at the top of the chart section in
+`utils/genre_analysis.py`.
+
 ## Technologies Used
 
-Python, Pandas, NumPy, Scikit-learn, Streamlit, Altair, and K-Means clustering.
+Python, Pandas, NumPy, SciPy, Scikit-learn, Plotly, Streamlit, Altair, and
+K-Means clustering.

@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from utils.genre_analysis import (
+    PLOTLY_CONFIG,
     feature_importance,
     genre_profiles,
 )
@@ -117,13 +118,19 @@ with tabs[0]:
     c2.metric("Top-1 accuracy", f"{s['Top-1 accuracy']:.0%}",
               f"random guess {s['Random guess']:.1%}", delta_color="off")
     c3.metric("Top-5 accuracy", f"{s['Top-5 accuracy']:.0%}")
-    st.plotly_chart(plot_f1(r["f1"]), width="stretch")
-    st.plotly_chart(plot_confusion(r["confusion"], CONFUSION_GENRES), width="stretch")
+    st.plotly_chart(plot_f1(r["f1"]), width="stretch", config=PLOTLY_CONFIG)
+    st.plotly_chart(
+        plot_confusion(r["confusion"], CONFUSION_GENRES),
+        width="stretch", config=PLOTLY_CONFIG
+    )
     st.subheader("Most confused pairs")
     st.dataframe(r["confused"].head(15).round(2), hide_index=True)
 
 with tabs[1]:
-    st.plotly_chart(plot_importance_comparison(r["perm"], r["eta"]), width="stretch")
+    st.plotly_chart(
+        plot_importance_comparison(r["perm"], r["eta"]),
+        width="stretch", config=PLOTLY_CONFIG
+    )
     st.markdown(
         "Tempo barely differs between genres on average but the model still "
         "needs it, so it matters in combination. Liveness is weak by both measures."
@@ -133,7 +140,7 @@ with tabs[2]:
     n_families = st.slider("Number of families", 3, 15, 8)
     tree_fig, families = genre_tree(r["profiles"], n_families=n_families)
     st.dataframe(families, hide_index=True)
-    st.plotly_chart(tree_fig, width="stretch")
+    st.plotly_chart(tree_fig, width="stretch", config=PLOTLY_CONFIG)
     sil = r["silhouettes"]
     st.metric("Average genre silhouette", f"{sil['Silhouette'].mean():.2f}")
     st.caption(
@@ -148,8 +155,8 @@ with tabs[3]:
     )
     if genres:
         st.dataframe(distinctive_title_words(genre_tracks, genres), hide_index=True)
-    st.plotly_chart(plot_model_comparison(r["text_models"]), width="stretch")
+    st.plotly_chart(plot_model_comparison(r["text_models"]), width="stretch", config=PLOTLY_CONFIG)
 
 with tabs[4]:
-    st.plotly_chart(plot_link_chart(r["link"]), width="stretch")
+    st.plotly_chart(plot_link_chart(r["link"]), width="stretch", config=PLOTLY_CONFIG)
     st.dataframe(r["purity"].round(3), hide_index=True)
