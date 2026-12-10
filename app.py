@@ -11,6 +11,23 @@ import streamlit as st
 import streamlit.components.v1 as components
 import altair as alt
 
+from pathlib import Path
+
+from utils.genre_analysis import (
+    clean_genre_tracks,
+    PLOTLY_CONFIG,
+    feature_importance,
+    genre_distances,
+    genre_pairs_ranked,
+    genre_profiles,
+    genre_spread,
+    nearest_genres,
+    plot_feature_importance,
+    plot_genre_compare,
+    plot_genre_map,
+    plot_profile_heatmap,
+    plot_spread,
+)
 from recommendation import  (
     FEATURES,
     MOOD_PROFILES,
@@ -31,6 +48,33 @@ st.caption("Personalized recommendations using the team's seven prepared audio f
 def get_songs():
     # Load the team's processed dataset.
     return load_songs()
+
+
+# Track-genre table for the Trends tab, written by the last cell of
+# FINAL.ipynb. Separate from the recommender's dataset on purpose.
+GENRE_DATA_PATH = (
+    Path(__file__).resolve().parent / "data" / "processed" / "genre_tracks.csv.gz"
+)
+
+# A readable spread of familiar genres to open the Trends tab on.
+DEFAULT_TREND_GENRES = [
+    "classical", "ambient", "jazz", "country", "pop", "r-n-b",
+    "k-pop", "hip-hop", "rock", "latin", "edm", "metal",
+]
+
+
+@st.cache_data(show_spinner="Measuring genre trends...")
+def get_genre_trends():
+    # Everything here is independent of user input, so it runs once per
+    # session and every widget below reads the cached result.
+    genre_tracks = clean_genre_tracks(pd.read_csv(GENRE_DATA_PATH))
+    profiles = genre_profiles(genre_tracks)
+    return (
+        profiles,
+        genre_distances(profiles),
+        feature_importance(genre_tracks),
+        genre_spread(genre_tracks),
+    )
 
 
 try:
@@ -143,10 +187,11 @@ def evaluate_playlist(results):
     }
 
 
-# Organize the app into four tabs.
-tab_similar, tab_mood, tab_hybrid, tab_evaluation = st.tabs(
+# Organize the app into five tabs.
+tab_similar, tab_mood, tab_hybrid, tab_evaluation, tab_trends = st.tabs(
     ["🎵 Similar Songs", "🌿 Mood & Activity",
-     "🎚️ Hybrid", "📊 Evaluation"]
+     "🎚️ Hybrid", "📊 Evaluation",
+     "📈 Genre Trends"]
 )
 
 
@@ -629,4 +674,147 @@ with tab_evaluation:
         st.info(
             "Generate playlists in the other tabs "
             "to see their evaluation."
+        )
+
+
+# TAB 5: GENRE TRENDS
+# Question 1 from FINAL.ipynb. Two things we wanted to know: what the genre
+# landscape on Spotify actually sounds like, and which audio features do the
+# work of telling one genre from another.
+#
+# Anything that trains a model lives on the Genre Deep Dive page instead.
+# Tab bodies in Streamlit all run on every rerun, even the ones nobody is
+# looking at, so a random forest here would stall the whole app.
+with tab_trends:
+    st.subheader("What does Spotify sound like right now?")
+    st.caption(
+        "115,029 tracks across 143 genres, from the public Spotify dataset. "
+        "Features are standardized: zero is an average song, +1 puts you a "
+        "standard deviation above it."
+    )
+
+    if not GENRE_DATA_PATH.exists():
+        st.error(
+            "Run FINAL.ipynb first. Its last cell writes "
+            "data/processed/genre_tracks.csv.gz, which this tab needs."
+        )
+
+    else:
+        profiles, distances, importance, spread = get_genre_trends()
+        all_genres = sorted(profiles.index)
+
+        st.markdown(
+            "**Short version.** The first thing that separates genres is "
+            "volume and energy against quiet and acoustic. Danceability and "
+            "speechiness split them again from there. And the label matters: "
+            "*metalcore* promises a sound and delivers one, while *german* or "
+            "*party* could be almost anything."
+        )
+
+        view = st.radio(
+            "View",
+            ["Sound profiles", "Genre map", "Head to head",
+             "What separates genres"],
+            horizontal=True,
+            label_visibility="collapsed",
+            key="trend_view"
+        )
+
+        picked = st.multiselect(
+            "Genres to feature",
+            all_genres,
+            default=[
+                genre for genre in DEFAULT_TREND_GENRES
+                if genre in profiles.index
+            ],
+            help="Feeds the Sound profiles heatmap and the genre map.",
+            key="trend_genres"
+        )
+
+        if view == "Sound profiles":
+            if picked:
+                st.plotly_chart(
+                    plot_profile_heatmap(profiles, picked),
+                    width="stretch", config=PLOTLY_CONFIG
+                )
+
+            else:
+                st.info("Pick at least one genre above.")
+
+        elif view == "Genre map":
+            st.plotly_chart(
+                plot_genre_map(profiles, highlight=picked or None),
+                width="stretch", config=PLOTLY_CONFIG
+            )
+            st.caption(
+                "Your picks are labelled in green. The grey dots behind "
+                "them are the other 130-odd genres, left in for scale."
+            )
+
+        elif view == "Head to head":
+            left, right = st.columns(2)
+            index_a = all_genres.index("hip-hop") if "hip-hop" in all_genres else 0
+            index_b = all_genres.index("pop") if "pop" in all_genres else 1
+            genre_a = left.selectbox("Genre A", all_genres, index=index_a,
+                                     key="trend_genre_a")
+            genre_b = right.selectbox("Genre B", all_genres, index=index_b,
+                                      key="trend_genre_b")
+
+            if genre_a == genre_b:
+                st.info("Pick two different genres to compare.")
+
+            else:
+                st.plotly_chart(
+                    plot_genre_compare(profiles, genre_a, genre_b),
+                    width="stretch", config=PLOTLY_CONFIG
+                )
+
+                near_a, near_b = st.columns(2)
+                near_a.markdown(f"**Sounds closest to {genre_a}**")
+                near_a.dataframe(
+                    nearest_genres(distances, genre_a).round(2),
+                    hide_index=True,
+                    width="stretch"
+                )
+                near_b.markdown(f"**Sounds closest to {genre_b}**")
+                near_b.dataframe(
+                    nearest_genres(distances, genre_b).round(2),
+                    hide_index=True,
+                    width="stretch"
+                )
+
+        else:
+            st.plotly_chart(
+                plot_feature_importance(importance),
+                width="stretch", config=PLOTLY_CONFIG
+            )
+            st.caption(
+                "Tempo scores badly because this measures each feature by "
+                "itself. Pair it with loudness and it starts to matter - the "
+                "Deep Dive page shows that."
+            )
+
+            st.plotly_chart(plot_spread(spread), width="stretch", config=PLOTLY_CONFIG)
+
+            ranked = genre_pairs_ranked(distances).round(2)
+            similar, different = st.columns(2)
+            similar.markdown("**Most similar genre pairs**")
+            similar.dataframe(
+                ranked.head(10),
+                hide_index=True,
+                width="stretch"
+            )
+            different.markdown("**Most different genre pairs**")
+            different.dataframe(
+                ranked.tail(10).iloc[::-1],
+                hide_index=True,
+                width="stretch"
+            )
+
+        st.info(
+            "There is more in **Genre Deep Dive** in the sidebar: whether a "
+            "classifier can name a genre from sound alone, which families the "
+            "genres fall into on their own, and what a track title gives "
+            "away. Give it a moment - it trains as it loads.",
+            icon="\U0001f9ea"
         )
