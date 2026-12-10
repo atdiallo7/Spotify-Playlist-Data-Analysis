@@ -11,11 +11,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 
-from utils.data_cleaning import (
-    dedupe_recordings,
-    drop_failed_analyses,
-    normalize_genre_labels,
-)
+from utils.data_cleaning import TrackTableCleaner
 
 # Audio features only; popularity says nothing about how a song sounds
 AUDIO_FEATURES = [
@@ -94,19 +90,13 @@ def clean_genre_tracks(genre_tracks, features=AUDIO_FEATURES, verbose=False):
     silhouette_samples and LogisticRegression all reject NaN, which would
     break three of the deep-dive tabs, and this is 0.14% of the table.
     """
-    out = genre_tracks.copy()
-    before = len(out)
-
-    # one spelling per genre, so the two sources line up
-    out["Genre"] = normalize_genre_labels(out["Genre"])
-
-    # one row per recording per genre
-    out = dedupe_recordings(out, artist="Artist Name(s) Text",
-                            within=["Genre"])
-    deduped = before - len(out)
-
-    out = drop_failed_analyses(out)
-    failed = before - deduped - len(out)
+    before = len(genre_tracks)
+    cleaner = TrackTableCleaner(
+        artist="Artist Name(s) Text", within=["Genre"], genre="Genre"
+    )
+    out = cleaner.clean(genre_tracks)
+    deduped = cleaner.duplicates_removed
+    failed = cleaner.failures_removed
 
     # merging labels can make a track-genre pair appear twice
     out = out.drop_duplicates(subset=["Track URI", "Genre"])
