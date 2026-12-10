@@ -69,6 +69,12 @@ The application uses the processed dataset located at:
 
 `data/processed/songs_with_clusters.csv`
 
+The **"Recommend from the same genre"** option uses song-level genre labels from:
+
+`data/processed/song_genres.csv`
+
+This file is created by `Original Independent Notebooks for Provenance/Amadou_Genre_Clustering.ipynb`, which translates every song's genre tags into one shared vocabulary (the expansion dataset's 114 genres). Re-run it after the sound clustering notebook whenever the data changes.
+
 ## Evaluation
 
 The Evaluation tab compares recommendation methods using similarity scores, mood scores, and hybrid scores.
