@@ -1,0 +1,3 @@
+Method,Average Distance,Unique Genres,Rare Genre Songs,Outside Cluster,Completion Rate
+Cross-cluster,0.08059404287324658,9.8,1.7,0.4,100.0
+Original,0.08136312371986576,9.933333333333334,1.8666666666666667,0.0,100.0

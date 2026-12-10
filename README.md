@@ -25,7 +25,8 @@ The project has three main parts:
 
 We developed an interactive Streamlit application with four main features:
 
-- **Similar Songs:** Select up to three favorite songs and generate 5, 10, or 15 similar song recommendations.
+- **Similar Songs:** - **Similar Songs:** Select up to three favorite songs and generate 5, 10, or 15 recommendations using audio
+  similarity, exact-genre filtering, or genre family filtering.
 - **Mood & Activity:** Generate playlists for activities such as studying, working out, relaxing, and driving.
 - **Hybrid Recommendations:** Combine song similarity and mood preferences using adjustable weights.
 - **Evaluation:** Compare similarity, mood, and hybrid scores using an interactive heatmap. Evaluate duplicate songs, artist variety, and audio diversity.
@@ -69,9 +70,11 @@ The application uses the processed dataset located at:
 
 `data/processed/songs_with_clusters.csv`
 
-The **"Recommend from the same genre"** option uses song-level genre labels from:
+The genre filtering options use the following datasets:
 
-`data/processed/song_genres.csv`
+- `data/processed/song_genres.csv`
+- `data/processed/genre_families.csv`
+
 
 This file is created by `Original Independent Notebooks for Provenance/Amadou_Genre_Clustering.ipynb`, which translates every song's genre tags into one shared vocabulary (the expansion dataset's 114 genres). Re-run it after the sound clustering notebook whenever the data changes.
 
@@ -86,3 +89,55 @@ An interactive Altair heatmap helps users compare recommendation scores across s
 ## Technologies Used
 
 Python, Pandas, NumPy, Scikit-learn, Streamlit, Altair, and K-Means clustering.
+
+
+## Genre-Based Song Recommendations
+
+The recommendation system now supports three options:
+
+- **Audio Similarity Only:** Recommends songs based on audio features.
+- **Same Genre:** Recommends songs that share a genre with the selected songs.
+- **Similar Genre Family:** Recommends songs from related genre families.
+
+### Data Integration
+
+The genre clustering data was integrated into the recommendation system using Track URI and Genre. Multiple genre labels and families were preserved without introducing duplicate song records.
+
+- Total unique tracks: 86,205
+- Duplicate track URIs: 0
+- Genre family coverage: 98.97%
+- Tracks with missing genre families: 890
+
+### Recommendation Evaluation
+
+To evaluate the three methods, 30 songs with known genre families were randomly selected using a fixed random state of 42. Each method generated up to 10 recommendations per song, resulting in 90 recommendation experiments.
+All three methods searched within the selected audio clusters.
+
+| Method | Average Distance | Unique Genres | Completion Rate |
+|---|---:|---:|---:|
+| Audio only | 0.0814 | 9.93 | 100% |
+| Same genre | 0.1399 | 3.53 | 100% |
+| Genre family | 0.0880 | 10.13 | 100% |
+
+### Findings
+
+Genre family filtering achieved 37.1% lower average distance and approximately 2.87 times as many distinct genre labels compared to exact-genre filtering.
+
+The results suggest that genre family filtering offers a balance between audio similarity and genre diversity.
+
+### Limitations
+
+The evaluation was conducted using 30 songs with known genre families. Euclidean distance measures audio similarity but does not necessarily reflect user satisfaction. Recommendations are also restricted to selected audio clusters.
+
+### Reproducing the Evaluation
+
+Run the following command:
+
+`python evaluate_genres.py`
+
+The evaluation generates two files:
+
+- `genre_evaluation.csv`: Detailed experimental results.
+- `genre_summary.csv`: Summary metrics used in Streamlit.
+
+The comparison table and visualizations are available in the Evaluation tab of the application.

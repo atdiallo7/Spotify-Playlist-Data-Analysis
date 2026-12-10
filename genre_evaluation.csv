@@ -1,0 +1,91 @@
+Song,Method,Average Distance,Unique Genres,Songs Returned,Completion Rate
+House of Greed,Audio only,0.06860192204872648,7,10,100.0
+House of Greed,Same genre,0.08951005595798141,4,10,100.0
+House of Greed,Genre family,0.06860192204872648,7,10,100.0
+Auf Malle saufen alle,Audio only,0.06984585793100047,15,10,100.0
+Auf Malle saufen alle,Same genre,0.0831861734639068,2,10,100.0
+Auf Malle saufen alle,Genre family,0.07278123660762806,15,10,100.0
+Under the Sun,Audio only,0.08221375656764497,14,10,100.0
+Under the Sun,Same genre,0.1779020089023789,2,10,100.0
+Under the Sun,Genre family,0.09395104596108153,18,10,100.0
+I'll Take You There,Audio only,0.09550762853836373,10,10,100.0
+I'll Take You There,Same genre,0.12675855069749692,2,10,100.0
+I'll Take You There,Genre family,0.11811438231101964,12,10,100.0
+Kumpel,Audio only,0.0662598256788957,13,10,100.0
+Kumpel,Same genre,0.15588536586024804,4,10,100.0
+Kumpel,Genre family,0.0690378558718036,14,10,100.0
+Halfway Down (with Ashley Drake),Audio only,0.0688618924563211,11,10,100.0
+Halfway Down (with Ashley Drake),Same genre,0.10241863092459551,3,10,100.0
+Halfway Down (with Ashley Drake),Genre family,0.08236429009521785,10,10,100.0
+Kolik to píska na turbo,Audio only,0.08926015335985249,10,10,100.0
+Kolik to píska na turbo,Same genre,0.12714724056506604,3,10,100.0
+Kolik to píska na turbo,Genre family,0.09876541055019783,10,10,100.0
+Sweet Dreams (Are Made Of This),Audio only,0.11680974668427244,11,10,100.0
+Sweet Dreams (Are Made Of This),Same genre,0.21531201546514103,6,10,100.0
+Sweet Dreams (Are Made Of This),Genre family,0.11884472856235737,10,10,100.0
+enough,Audio only,0.07469177880743,12,10,100.0
+enough,Same genre,0.134789422927338,4,10,100.0
+enough,Genre family,0.07531062930137296,12,10,100.0
+你最珍貴,Audio only,0.07188603476269172,8,10,100.0
+你最珍貴,Same genre,0.0915515540712167,2,10,100.0
+你最珍貴,Genre family,0.07555763307835918,8,10,100.0
+Castillo de Cristal,Audio only,0.06183626542280431,8,10,100.0
+Castillo de Cristal,Same genre,0.13152719305706045,1,10,100.0
+Castillo de Cristal,Genre family,0.06814718243871767,6,10,100.0
+Aam Do Kanam Mali Baha,Audio only,0.052458592900788616,8,10,100.0
+Aam Do Kanam Mali Baha,Same genre,0.12361083572317022,5,10,100.0
+Aam Do Kanam Mali Baha,Genre family,0.053901359283097805,8,10,100.0
+Turbulence,Audio only,0.0994436590563618,9,10,100.0
+Turbulence,Same genre,0.17340084868961742,2,10,100.0
+Turbulence,Genre family,0.0994436590563618,9,10,100.0
+Gomorrah,Audio only,0.0567139756153052,7,10,100.0
+Gomorrah,Same genre,0.05969317887563101,7,10,100.0
+Gomorrah,Genre family,0.0567139756153052,7,10,100.0
+Don't Call Me Up,Audio only,0.12946104817926035,9,10,100.0
+Don't Call Me Up,Same genre,0.20972844082181252,7,10,100.0
+Don't Call Me Up,Genre family,0.13694478441610075,14,10,100.0
+About Us (feat. EMME),Audio only,0.07923471426507986,7,10,100.0
+About Us (feat. EMME),Same genre,0.12069872857391825,3,10,100.0
+About Us (feat. EMME),Genre family,0.07927362293830288,7,10,100.0
+Frisbee,Audio only,0.07502008172608547,9,10,100.0
+Frisbee,Same genre,0.14334467719798435,1,10,100.0
+Frisbee,Genre family,0.07910746394694121,8,10,100.0
+Primeiro Beijo,Audio only,0.0843023295556671,10,10,100.0
+Primeiro Beijo,Same genre,0.12047842969069167,2,10,100.0
+Primeiro Beijo,Genre family,0.09507817912844521,8,10,100.0
+Trastoque,Audio only,0.1295325731329892,14,10,100.0
+Trastoque,Same genre,0.2923490696364977,5,10,100.0
+Trastoque,Genre family,0.13480387385542766,11,10,100.0
+La Joya del Pacífico (En Vivo),Audio only,0.051245078508121676,14,10,100.0
+La Joya del Pacífico (En Vivo),Same genre,0.14500594089109736,3,10,100.0
+La Joya del Pacífico (En Vivo),Genre family,0.06479561487885907,12,10,100.0
+Lonely Together (feat. Rita Ora),Audio only,0.06742215565224688,8,10,100.0
+Lonely Together (feat. Rita Ora),Same genre,0.13179677494672554,9,10,100.0
+Lonely Together (feat. Rita Ora),Genre family,0.0836627732252271,12,10,100.0
+Leap Of Faith,Audio only,0.06181749246530157,9,10,100.0
+Leap Of Faith,Same genre,0.06960492843847546,2,10,100.0
+Leap Of Faith,Genre family,0.06279797146712088,7,10,100.0
+Headstones and the Walking Dead,Audio only,0.09854765870041363,9,10,100.0
+Headstones and the Walking Dead,Same genre,0.14045621824875215,3,10,100.0
+Headstones and the Walking Dead,Genre family,0.1022889424721033,12,10,100.0
+Zu Wyld,Audio only,0.09570588565909313,10,10,100.0
+Zu Wyld,Same genre,0.19291984822089575,1,10,100.0
+Zu Wyld,Genre family,0.10063968435975461,10,10,100.0
+How You Like That,Audio only,0.08975599710333446,10,10,100.0
+How You Like That,Same genre,0.13520455514026136,5,10,100.0
+How You Like That,Genre family,0.08975599710333446,10,10,100.0
+Male Fantasy,Audio only,0.06114320376896411,11,10,100.0
+Male Fantasy,Same genre,0.14312745593887438,5,10,100.0
+Male Fantasy,Genre family,0.09153641330825323,12,10,100.0
+Imán,Audio only,0.09529062212808284,12,10,100.0
+Imán,Same genre,0.21385587381083854,3,10,100.0
+Imán,Genre family,0.11032788485294613,16,10,100.0
+Writing On The Walls,Audio only,0.06178399273766304,9,10,100.0
+Writing On The Walls,Same genre,0.07462823622688342,3,10,100.0
+Writing On The Walls,Genre family,0.06514346705543517,7,10,100.0
+The Wind,Audio only,0.10717431789524705,6,10,100.0
+The Wind,Same genre,0.1313410961732418,1,10,100.0
+The Wind,Genre family,0.1124677810636926,4,10,100.0
+Yeh Jism,Audio only,0.07906547028796343,8,10,100.0
+Yeh Jism,Same genre,0.13948441125154076,6,10,100.0
+Yeh Jism,Genre family,0.07983871661851158,8,10,100.0

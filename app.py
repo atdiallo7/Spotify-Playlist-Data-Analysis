@@ -54,7 +54,23 @@ def show_playlist(results, prefix, filename):
         return
 
     st.success(f"Found {len(results)} songs!")
-    st.dataframe(results, hide_index=True, use_container_width=True)
+        # Show user-friendly playlist information.
+    display_columns = ["Track Name", "Artist Name(s)", "Genre"]
+
+    display_columns = [
+        col for col in display_columns if col in results.columns
+    ]
+
+    st.dataframe(
+        results[display_columns],
+        hide_index=True,
+        use_container_width=True
+    )
+
+    # Display technical information separately.
+    with st.expander("Technical Details"):
+        st.dataframe(results, hide_index=True)
+        
     st.download_button(
         "Download playlist as CSV",
         data=results.to_csv(index=False).encode("utf-8"),
@@ -256,11 +272,16 @@ with tab_similar:
     # Optional genre filtering.
     genre_available = genre_column(songs) is not None
 
-    same_genre = st.checkbox(
-        "Recommend from the same genre",
+       # Let users choose their genre preference.
+    genre_mode = st.radio(
+        "Genre preference",
+        ["Audio similarity only", "Same genre", "Similar genre family"],
         disabled=not genre_available,
-        key="same_genre"
+        key="genre_mode"
     )
+
+    same_genre = genre_mode == "Same genre"
+    same_family = genre_mode == "Similar genre family"
 
     if not genre_available:
         st.caption(
@@ -315,6 +336,7 @@ with tab_similar:
                         st.session_state.favorite_uris,
                         count=count,
                         same_genre=same_genre,
+                        same_family=same_family,
                         energy=energy,
                         danceability=danceability,
                         valence=valence
@@ -595,6 +617,40 @@ with tab_evaluation:
 
     # Evaluate playlist diversity and duplicates.
     st.subheader("Recommendation Evaluation")
+        # Compare the three recommendation methods.
+    st.subheader("Genre Filtering Evaluation")
+
+    summary = pd.read_csv("genre_summary.csv")
+
+    st.write("Comparison using 30 randomly selected songs.")
+    st.dataframe(summary.round(4))
+
+    st.subheader("Audio Similarity")
+    st.bar_chart(summary.set_index("Method")["Average Distance"])
+    st.caption("Lower distance means greater audio similarity.")
+
+    st.subheader("Genre Diversity")
+    st.bar_chart(summary.set_index("Method")["Unique Genres"])
+    st.caption("Higher values indicate more diverse genre labels.")
+        # Interpret the evaluation results.
+    st.subheader("Key Findings")
+
+    st.markdown("""
+    - Genre family filtering achieved 37.1% lower average
+      distance than exact-genre filtering.
+    - Genre family filtering provided 2.87 times as many
+      distinct genre labels as exact-genre filtering.
+    - All three methods achieved 100% playlist completion.
+    - Genre family filtering offers a balance between
+      audio similarity and genre diversity.
+    """)
+
+    st.subheader("Limitations")
+
+    st.write("""
+    The evaluation is based on 30 randomly selected songs.
+    Audio similarity does not necessarily reflect user satisfaction.
+    """)
 
     evaluation = []
 
