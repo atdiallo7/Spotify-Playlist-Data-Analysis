@@ -71,3 +71,38 @@ def dedupe_recordings(frame, name="Track Name", artist="Artist Name(s)",
     if missing:
         raise KeyError(f"cannot deduplicate, missing columns: {missing}")
     return frame.drop_duplicates(subset=columns)
+
+
+class TrackTableCleaner:
+    """Applies the cleaning rules to one track table and counts what it cut.
+
+    The two tables need the same rules with different column names, so the
+    names live on the instance and both loaders configure one of these
+    instead of repeating the names at every call. Keeping the counts as
+    attributes is the reason this is a class rather than a function: the
+    caller wants the breakdown afterwards, not just the cleaned frame.
+    """
+
+    def __init__(self, artist="Artist Name(s)", within=(), genre=None):
+        self.artist = artist
+        self.within = tuple(within)
+        self.genre = genre
+        self.duplicates_removed = 0
+        self.failures_removed = 0
+
+    def clean(self, frame):
+        """Return the cleaned frame, recording how much each rule removed."""
+        out = frame.copy()
+
+        if self.genre is not None:
+            out[self.genre] = normalize_genre_labels(out[self.genre])
+
+        before = len(out)
+        out = dedupe_recordings(out, artist=self.artist, within=self.within)
+        self.duplicates_removed = before - len(out)
+
+        before = len(out)
+        out = drop_failed_analyses(out)
+        self.failures_removed = before - len(out)
+
+        return out

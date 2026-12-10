@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from utils.data_cleaning import dedupe_recordings, normalize_genre_labels
+from utils.data_cleaning import TrackTableCleaner, normalize_genre_labels
 
 
 FEATURES = [
@@ -76,7 +76,7 @@ def load_songs(
     # which master you got depended on which one happened to score first.
     # 259 of those groups even span more than one cluster, so the candidate
     # pool itself shifted depending on which copy was the seed.
-    songs = dedupe_recordings(songs).copy()
+    songs = TrackTableCleaner().clean(songs)
     for column in FEATURES:
         songs[column] = pd.to_numeric(songs[column], errors="coerce")
     songs = songs.dropna(subset=FEATURES + ["Cluster"]).reset_index(drop=True)
