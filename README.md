@@ -23,11 +23,52 @@ The project has three main parts:
 2. **Song Clustering:** Use K-Means clustering to group songs with similar audio characteristics.
 3. **Song Recommendation:** Recommend songs based on audio similarity, mood, and user preferences.
 
+**Who benefits.** Most streaming recommendations rely on what *other* people listen to, which pushes listeners toward already-popular songs and doesn't explain why a song was picked. Our tool recommends songs by how they *sound*, and lets the user control and see the reasons. It is useful for:
+
+- **Everyday listeners** who want to discover music outside their usual bubble.
+- **Small playlist curators** (for example a café, gym or campus radio station) who need mood-based playlists without a paid curation service. They can adjust the results and download the playlist as a CSV.
+
+**What came out of it.**
+
+- A public Streamlit app with five tabs and a Genre Deep Dive page.
+- About 86,000 songs grouped into **6 sound clusters**, from high-energy and dark to low-energy and acoustic.
+- **Genre-family filtering** gave 37.1% lower audio distance and about 2.87× more distinct genres than exact-genre filtering.
+- **Acousticness and instrumentalness** are the features that best separate genres, and genres settle into roughly six to ten sound families.
+
+## Data Description
+
+### Raw data (`data/`)
+
+| File | Rows | Source | Contents |
+|---|---:|---|---|
+| `14k Dataset Expansion.csv` | 114,000 | Public Spotify tracks dataset (114 genres × 1,000 tracks) | Track ID, name, artists, album, popularity, `track_genre`, audio features |
+| `Amadou Music Taste Export.csv` | 1,663 | Personal Spotify playlist export (team member) | Track URI, name, artists, album, release date, popularity, artist genre tags, record label, audio features |
+| `Logan Exported Data.csv` | 1,534 | Personal Spotify playlist export (team member) | Same columns as above |
+
+### Cleaning
+
+1. **Combined the three sources** and recorded each song's origin in a `Source` column (`Expansion`, `Amadou`, `Logan`).
+2. **Dropped failed audio analyses.** A tempo of 0 BPM marks Spotify's "no measurement" record.
+3. **Removed duplicate recordings by title and artist**, since the same song is often re-released under many Track URIs.
+4. **Normalized genre labels** so `hip hop` and `hip-hop` count as the same genre (`utils/data_cleaning.py`).
+5. **Scaled the 7 audio features to 0–1** with a fixed formula.
+6. **Translated genre tags.** The personal songs' Spotify artist tags were mapped onto the 114 genres (`Amadou_Genre_Clustering.ipynb`).
+
+### Processed data (`data/processed/`)
+
+| File | Description |
+|---|---|
+| `songs_with_clusters.csv` | 86,206 unique songs (83,079 Expansion, 1,657 Amadou, 1,470 Logan) with scaled features and a sound cluster (0–5) |
+| `song_genres.csv` | Track URI → genre label(s) |
+| `genre_families.csv` | Each of the 114 genres' average sound and genre family |
+| `genre_tracks.csv.gz` | 115,029-row track-by-genre table for the Genre Trends tab |
+| `cluster_model.joblib` | The fitted K-Means model |
+
 ## Spotify Smart Playlist
 
 We developed an interactive Streamlit application with five main features:
 
-- **Similar Songs:** - **Similar Songs:** Select up to three favorite songs and generate 5, 10, or 15 recommendations using audio
+- **Similar Songs:** Select up to three favorite songs and generate 5, 10, or 15 recommendations using audio
   similarity, exact-genre filtering, or genre family filtering.
 - **Mood & Activity:** Generate playlists for activities such as studying, working out, relaxing, and driving.
 - **Hybrid Recommendations:** Combine song similarity and mood preferences using adjustable weights.
@@ -133,7 +174,20 @@ and `_label` helpers are at the top of the chart section in
 
 ## Technologies Used
 
-Python, Pandas, NumPy, Scikit-learn, Streamlit, Altair, and K-Means clustering.
+| Tool | Purpose |
+|---|---|
+| **Python** | Main language for data processing, modelling and the app |
+| **Pandas** | Loading, cleaning, merging, deduplicating and aggregating the song tables |
+| **NumPy** | Numeric work: feature scaling, distances, scores |
+| **SciPy** | Hierarchical clustering (genre family tree) and Spearman correlation |
+| **Scikit-learn** | K-Means clustering, nearest neighbours, random forest, logistic regression, TF-IDF, permutation importance, silhouette scores |
+| **K-Means clustering** | Grouping songs into 6 sound clusters for the Similar Songs recommender |
+| **Plotly** | Genre Trends and Genre Deep Dive charts |
+| **Streamlit** | The interactive web app (tabs, sliders, multipage layout) and its public hosting |
+| **Altair** | Evaluation heatmap and score charts |
+| **Jupyter Notebook** | Exploration, clustering and the final analysis (`FINAL.ipynb`) |
+| **unittest** | Automated tests for the cleaning functions (`test_data_cleaning.py`) |
+| **Git & GitHub** | Version control, branches, pull requests and issues for teamwork |
 
 
 ## Genre-Based Song Recommendations
@@ -186,6 +240,33 @@ The evaluation generates two files:
 - `genre_summary.csv`: Summary metrics used in Streamlit.
 
 The comparison table and visualizations are available in the Evaluation tab of the application.
-Python, Pandas, NumPy, SciPy, Scikit-learn, Plotly, Streamlit, Altair, and
-K-Means clustering.
+
+## Ethical Concerns
+
+**1. Data privacy.**
+- *Risk:* Two members' personal Spotify exports are in a public repository. Listening history can reveal religion, culture, language and mood, and the exports include a Spotify user ID in the `Added By` column.
+- *Mitigation:* Both members agreed to share their data. Before a wider release, drop `Added By` and replace member names in `Source` with anonymous labels. The app does not collect or store users' own data.
+
+**2. Where the data came from.**
+- *Risk:* The expansion dataset was built for genre classification, with exactly 1,000 tracks per genre, so it doesn't reflect real listening. Its 114 genres under-represent some regions (only one African genre, `afrobeat`). Spotify's audio features are black-box estimates that we can't audit.
+- *Mitigation:* We document these limits and present the features as estimates, not facts about a song.
+
+**3. Measurement bias in genre labels.**
+- *Risk:* Tags that don't match the 114 genres are dropped. Amadou's export loses 12.1% of its tags versus 4.1% for Logan's, and over half of those drops are African, Caribbean and Black American genres (zouk, kompa, soca, motown, new jack swing). Some songs end up with no genre and can't be recommended with the "same genre" filter.
+- *Mitigation:* Keep unmatched tags as labels, add reviewed aliases where a real parent genre exists, and report drop rates per listener (see our GitHub issue).
+
+**4. Aggregation bias in mood rules.**
+- *Risk:* One rule set per mood applies to every genre. "Studying" rewards low speechiness and high instrumentalness, so classical and ambient fill study playlists while hip-hop, R&B, gospel and K-pop almost never appear.
+- *Mitigation:* Score features relative to each genre family, make "no vocals" a user choice, and cap any single genre family's share of a playlist.
+
+**5. Fairness to artists.**
+- *Risk:* In a real product, exposure means streams and royalties, so under-recommending some genres harms those artists. Retraining on the app's own listening data would make the skew grow.
+- *Mitigation:* Report exposure by genre family in the Evaluation tab, not just aggregate scores.
+
+**6. Transparency.**
+- *Risk:* Users may read a mood score as a judgment about the music, or "similar" as "you'll like it."
+- *Mitigation:* The app explains each method, shows match scores, and lets users adjust weights and filters.
+
+**Best case:** listeners and small curators get a transparent tool that helps them discover a wider range of music than popularity-driven apps.
+**Worst case:** deployed unchanged, it could quietly narrow which cultures' music counts as "study" or "happy" music. That is why the mitigations above matter before any real deployment.
 
