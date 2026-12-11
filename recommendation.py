@@ -80,6 +80,26 @@ def load_songs(
     for column in FEATURES:
         songs[column] = pd.to_numeric(songs[column], errors="coerce")
     songs = songs.dropna(subset=FEATURES + ["Cluster"]).reset_index(drop=True)
+        # Load genre family information.
+    families = pd.read_csv("data/processed/genre_families.csv")
+
+    family_map = dict(zip(
+        families["Genre"].str.strip().str.casefold(),
+        families["Family"].astype(str)
+    ))
+
+    # Preserve multiple genre families for each song.
+    def find_families(value):
+        return "; ".join(sorted({
+            family_map[tag]
+            for tag in _genre_tags(value)
+            if tag in family_map
+        }))
+
+    genre = genre_column(songs)
+
+    if genre is not None:
+        songs["Genre Family"] = songs[genre].apply(find_families)
     return songs
 
 
@@ -99,6 +119,8 @@ def build_playlist(
     energy=None,
     danceability=None,
     valence=None,
+        same_family=False,
+            explore_clusters=False,
 ):
     # I recommend songs using the combined features of favorite songs.
     if count not in [5, 10, 15]:
@@ -138,11 +160,15 @@ def build_playlist(
                 raise ValueError("Audio preference must be between 0 and 1")
             favorite_profile[FEATURES.index(feature)] = value
 
-    # Find songs from the selected songs' clusters.
-    candidates = data[
-        data["Cluster"].isin(favorites["Cluster"].unique())
-    ].copy()
 
+     # Allow recommendations from other clusters.
+    if explore_clusters:
+        candidates = data.copy()
+    else:
+        candidates = data[
+            data["Cluster"].isin(favorites["Cluster"].unique())
+        ].copy()
+        
     # Remove selected favorites and duplicate recordings.
     selected_names = set(
         zip(favorites["Track Name"], favorites["Artist Name(s)"])
@@ -164,6 +190,23 @@ def build_playlist(
 
     # Filter by genre if genre information is available.
     genre = genre_column(data)
+    # Filter songs from similar genre families.
+    if same_family:
+        selected_families = set()
+
+        for value in favorites["Genre Family"]:
+            selected_families.update(_genre_tags(value))
+
+        if not selected_families:
+            raise ValueError("Selected songs have no genre families")
+
+        candidates = candidates[
+            candidates["Genre Family"].apply(
+                lambda value: bool(
+                    _genre_tags(value) & selected_families
+                )
+            )
+        ].copy()
 
     if same_genre:
         if genre is None:
@@ -222,6 +265,9 @@ def build_playlist(
 
     if genre is not None:
         columns.append(genre)
+    # Include genre family in the results.
+    if "Genre Family" in candidates.columns:
+        columns.append("Genre Family")
 
     return candidates[columns].head(count).reset_index(drop=True)
 
