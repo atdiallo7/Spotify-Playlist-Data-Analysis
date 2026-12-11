@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from utils.data_cleaning import TrackTableCleaner, normalize_genre_labels
+
 
 FEATURES = [
     "Danceability (prepared)",
@@ -53,6 +55,8 @@ def load_songs(
             raise ValueError("song_genres.csv needs columns: Track URI, Genre")
 
         genre_map = genre_map.dropna(subset=["Track URI", "Genre"])
+        # same slug convention as the genre analysis uses
+        genre_map["Genre"] = normalize_genre_labels(genre_map["Genre"])
         # A track can have multiple genre tags; preserve each distinct tag.
         genre_map = (
             genre_map.groupby("Track URI", as_index=False)["Genre"]
@@ -62,7 +66,17 @@ def load_songs(
 
     # Track URI is the team's unique song identifier.
     songs = songs.dropna(subset=["Track URI", "Track Name", "Artist Name(s)"])
-    songs = songs.drop_duplicates(subset=["Track URI"]).copy()
+    songs = songs.drop_duplicates(subset=["Track URI"])
+
+    # One row per recording, not per URI. The same song is re-released under
+    # several URIs -- 2,424 title+artist pairs here map to 2,669 extra copies
+    # -- and deduplicating on Track URI alone keeps every one of them. Each
+    # recommender used to drop these at the end of its own pipeline, which
+    # cleaned up the output but left the copies in the candidate pool, so
+    # which master you got depended on which one happened to score first.
+    # 259 of those groups even span more than one cluster, so the candidate
+    # pool itself shifted depending on which copy was the seed.
+    songs = TrackTableCleaner().clean(songs)
     for column in FEATURES:
         songs[column] = pd.to_numeric(songs[column], errors="coerce")
     songs = songs.dropna(subset=FEATURES + ["Cluster"]).reset_index(drop=True)

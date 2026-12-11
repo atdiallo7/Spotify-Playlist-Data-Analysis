@@ -12,6 +12,7 @@ dependencies:
   - ipykernel
   - streamlit
   - altair
+  - scipy
   - nbstripout
   - scikit-learn
   - pip
